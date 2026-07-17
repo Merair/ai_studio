@@ -9,7 +9,7 @@ const routes = [
       {
         path: '',
         name: 'Dashboard',
-        component: () => import('../views/Dashboard/Index.vue'),
+        component: () => import('../views/Dashboard/index.vue'),
       },
       {
         path: 'chat',

@@ -1,26 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import menu from '../config/menu'
+import { resolveMenuIcon } from '../config/icons'
 import { useAppStore } from '../stores/app'
-import type { NavItem } from '@shared/types/dashboard'
 
 const route = useRoute()
 const appStore = useAppStore()
 
-const navItems: NavItem[] = [
-  { path: '/', label: 'Dashboard', icon: '📊' },
-  { path: '/chat', label: 'Chat', icon: '💬' },
-  { path: '/agents', label: 'Agents', icon: '🤖' },
-  { path: '/workflow', label: 'Workflow', icon: '⚙️' },
-  { path: '/prompt', label: 'Prompt', icon: '📝' },
-  { path: '/memory', label: 'Memory', icon: '🧠' },
-  { path: '/knowledge', label: 'Knowledge', icon: '📚' },
-  { path: '/mcp', label: 'MCP', icon: '🔌' },
-  { path: '/settings', label: 'Settings', icon: '⚡' },
-]
-
 const pageTitle = computed(() => {
-  return navItems.find((item) => item.path === route.path)?.label ?? 'LuluStudio'
+  return menu.find((item) => item.path === route.path)?.title ?? 'LuluStudio'
 })
 
 function isActive(path: string) {
@@ -34,11 +23,7 @@ function isActive(path: string) {
     <header class="layout-header">
       <div class="header-left">
         <button class="sidebar-toggle" type="button" @click="appStore.toggleSidebar">☰</button>
-        <div class="brand">
-          <span class="brand-logo">✦</span>
-          <span class="brand-name">LuluStudio</span>
-        </div>
-        <span class="page-title">{{ pageTitle }}</span>
+        <span class="brand-name">LuluStudio</span>
       </div>
       <div class="header-right">
         <span class="user-badge">{{ appStore.username }}</span>
@@ -49,19 +34,20 @@ function isActive(path: string) {
       <aside class="sidebar">
         <nav>
           <RouterLink
-            v-for="item in navItems"
+            v-for="item in menu"
             :key="item.path"
             :to="item.path"
             class="nav-item"
             :class="{ active: isActive(item.path) }"
           >
-            <span class="nav-icon">{{ item.icon }}</span>
-            <span class="nav-label">{{ item.label }}</span>
+            <span class="nav-icon">{{ resolveMenuIcon(item.icon) }}</span>
+            <span class="nav-label">{{ item.title }}</span>
           </RouterLink>
         </nav>
       </aside>
 
       <main class="main-content">
+        <p class="page-breadcrumb">{{ pageTitle }}</p>
         <RouterView />
       </main>
     </div>
@@ -81,7 +67,7 @@ function isActive(path: string) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
+  padding: 0 24px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
@@ -89,7 +75,7 @@ function isActive(path: string) {
 .header-left {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .sidebar-toggle {
@@ -106,27 +92,10 @@ function isActive(path: string) {
   background: var(--accent-bg);
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.brand-logo {
-  color: var(--accent);
-  font-size: 18px;
-}
-
 .brand-name {
   font-weight: 600;
+  font-size: 16px;
   color: var(--text-h);
-}
-
-.page-title {
-  color: var(--text-muted);
-  font-size: 14px;
-  padding-left: 16px;
-  border-left: 1px solid var(--border);
 }
 
 .user-badge {
@@ -144,10 +113,10 @@ function isActive(path: string) {
 }
 
 .sidebar {
-  width: 220px;
+  width: 200px;
   border-right: 1px solid var(--border);
   background: var(--surface);
-  padding: 16px 12px;
+  padding: 16px 10px;
   transition: width 0.2s;
 }
 
@@ -162,7 +131,7 @@ function isActive(path: string) {
 nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .nav-item {
@@ -191,12 +160,19 @@ nav {
 .nav-icon {
   width: 20px;
   text-align: center;
+  flex-shrink: 0;
 }
 
 .main-content {
   flex: 1;
-  padding: 24px;
+  padding: 24px 32px;
   overflow: auto;
   text-align: left;
+}
+
+.page-breadcrumb {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--text-muted);
 }
 </style>

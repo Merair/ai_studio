@@ -1,18 +1,9 @@
-export interface DashboardStats {
+export interface DashboardState {
   todayTasks: number
   completed: number
-  agents: number
-  runningWorkflows: number
-  prompts: number
-  memories: number
-  mcpServers: number
+  agentCount: number
+  workflowCount: number
   tokenUsed: number
-  cpuUsage: number
-  modelStatus: string
-}
-
-export interface NavItem {
-  path: string
-  label: string
-  icon: string
+  promptCount: number
+  memoryCount: number
 }

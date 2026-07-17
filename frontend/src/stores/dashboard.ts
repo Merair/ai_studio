@@ -1,10 +1,21 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
-import { fetchDashboardStats } from '../api/dashboard'
-import type { DashboardStats } from '@shared/types/dashboard'
+import { reactive, ref } from 'vue'
+import { getDashboard } from '../api/dashboard'
+import type { DashboardState } from '@shared/types/dashboard'
+
+const emptyState = (): DashboardState => ({
+  todayTasks: 0,
+  completed: 0,
+  agentCount: 0,
+  workflowCount: 0,
+  tokenUsed: 0,
+  promptCount: 0,
+  memoryCount: 0,
+})
 
 export const useDashboardStore = defineStore('dashboard', () => {
-  const stats = ref<DashboardStats | null>(null)
+  const state = reactive<DashboardState>(emptyState())
+  const loaded = ref(false)
   const loading = ref(false)
   const error = ref<string | null>(null)
 
@@ -12,7 +23,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
     loading.value = true
     error.value = null
     try {
-      stats.value = await fetchDashboardStats()
+      const data = await getDashboard()
+      Object.assign(state, data)
+      loaded.value = true
     } catch (err) {
       error.value = err instanceof Error ? err.message : '加载失败'
     } finally {
@@ -20,5 +33,5 @@ export const useDashboardStore = defineStore('dashboard', () => {
     }
   }
 
-  return { stats, loading, error, load }
+  return { state, loaded, loading, error, load }
 })

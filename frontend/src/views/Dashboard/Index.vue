@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import DashboardCard from '../../components/DashboardCard.vue'
+import { computed, onMounted } from 'vue'
+import StatCard from '../../components/dashboard/StatCard.vue'
 import { useDashboardStore } from '../../stores/dashboard'
 
 const dashboardStore = useDashboardStore()
+
+const pendingTasks = computed(() => {
+  return dashboardStore.state.todayTasks - dashboardStore.state.completed
+})
 
 onMounted(() => {
   dashboardStore.load()
@@ -11,181 +15,120 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="dashboard-page">
-    <header class="dashboard-header">
-      <div>
-        <h1>Dashboard</h1>
-        <p>个人驾驶舱 — 平台总览与快捷入口</p>
-      </div>
-      <button class="refresh-btn" type="button" :disabled="dashboardStore.loading" @click="dashboardStore.load()">
-        {{ dashboardStore.loading ? '加载中...' : '刷新' }}
-      </button>
+  <section class="dashboard">
+    <header class="welcome">
+      <h1>欢迎回来</h1>
+      <p v-if="dashboardStore.loading">正在加载数据...</p>
+      <p v-else-if="dashboardStore.error" class="error">{{ dashboardStore.error }}</p>
     </header>
 
-    <p v-if="dashboardStore.error" class="error-msg">{{ dashboardStore.error }}</p>
-
-    <div v-if="dashboardStore.stats" class="card-grid">
-      <DashboardCard
+    <div v-if="dashboardStore.loaded" class="stats-row">
+      <StatCard
         title="今日任务"
-        :value="dashboardStore.stats.todayTasks"
-        :subtitle="`已完成 ${dashboardStore.stats.completed} 项`"
+        :value="dashboardStore.state.todayTasks"
         icon="📋"
-        accent="#6366f1"
+        color="#6366f1"
+        :trend="`↑ +${dashboardStore.state.completed} 已完成`"
       />
-      <DashboardCard
-        title="AI 对话"
-        value="最近聊天"
-        subtitle="Chat Center 即将接入"
-        icon="💬"
-        accent="#0ea5e9"
-      />
-      <DashboardCard
+      <StatCard
         title="Agent 状态"
-        :value="dashboardStore.stats.agents"
-        subtitle="在线 Agent 数量"
+        :value="dashboardStore.state.agentCount"
         icon="🤖"
-        accent="#8b5cf6"
+        color="#8b5cf6"
+        trend="在线"
       />
-      <DashboardCard
-        title="Workflow"
-        :value="dashboardStore.stats.runningWorkflows"
-        subtitle="运行中的工作流"
-        icon="⚙️"
-        accent="#f59e0b"
-      />
-      <DashboardCard
-        title="Prompt"
-        :value="dashboardStore.stats.prompts"
-        subtitle="Prompt 模板总数"
-        icon="📝"
-        accent="#10b981"
-      />
-      <DashboardCard
-        title="Memory"
-        :value="dashboardStore.stats.memories"
-        subtitle="长期记忆条目"
-        icon="🧠"
-        accent="#ec4899"
-      />
-      <DashboardCard
-        title="MCP"
-        :value="dashboardStore.stats.mcpServers"
-        subtitle="已连接 MCP 服务"
-        icon="🔌"
-        accent="#14b8a6"
-      />
-      <DashboardCard
-        title="System"
-        :value="dashboardStore.stats.tokenUsed.toLocaleString()"
-        :subtitle="`CPU ${dashboardStore.stats.cpuUsage}% · 模型 ${dashboardStore.stats.modelStatus}`"
+      <StatCard
+        title="Token"
+        :value="dashboardStore.state.tokenUsed.toLocaleString()"
         icon="📈"
-        accent="#ef4444"
+        color="#ef4444"
+        :trend="`${pendingTasks} 项待办`"
       />
     </div>
 
-    <div v-else-if="dashboardStore.loading" class="loading-state">正在加载 Dashboard 数据...</div>
-
-    <section class="recent-section">
-      <h2>最近项目</h2>
-      <ul class="recent-list">
-        <li>Sprint 4 — Dashboard 框架搭建</li>
-        <li>Chat Center — 统一 AI 对话（待开发）</li>
-        <li>Agent Center — Agent 管理（待开发）</li>
-        <li>MCP Center — 工具注册与调用（待开发）</li>
-      </ul>
-    </section>
+    <div class="panels-row">
+      <section class="panel">
+        <h2>最近项目</h2>
+        <ul>
+          <li>LuluStudio Dashboard 框架</li>
+          <li>Sprint 4.1 — Layout & API</li>
+          <li>Sprint 4.2 — 实时数据（待开发）</li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2>最近聊天</h2>
+        <ul>
+          <li class="empty">暂无聊天记录</li>
+        </ul>
+      </section>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.dashboard-page {
+.dashboard {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
-.dashboard-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.dashboard-header h1 {
-  margin: 0 0 8px;
+.welcome h1 {
+  margin: 0;
   font-size: 28px;
 }
 
-.dashboard-header p {
-  margin: 0;
+.welcome p {
+  margin: 8px 0 0;
   color: var(--text-muted);
-}
-
-.refresh-btn {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-h);
-  padding: 8px 16px;
-  border-radius: 8px;
-  cursor: pointer;
   font-size: 14px;
 }
 
-.refresh-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.refresh-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.error-msg {
+.error {
   color: #ef4444;
-  margin: 0;
 }
 
-.card-grid {
+.stats-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
 
-@media (max-width: 1200px) {
-  .card-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.panels-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
 
-@media (max-width: 640px) {
-  .card-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.loading-state {
-  padding: 48px;
-  text-align: center;
-  color: var(--text-muted);
-}
-
-.recent-section {
+.panel {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 20px;
 }
 
-.recent-section h2 {
+.panel h2 {
   margin: 0 0 16px;
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
-.recent-list {
+.panel ul {
   margin: 0;
   padding-left: 20px;
-  color: var(--text);
   line-height: 2;
+  color: var(--text);
+}
+
+.panel .empty {
+  list-style: none;
+  padding-left: 0;
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .stats-row,
+  .panels-row {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

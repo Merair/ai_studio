@@ -2,57 +2,51 @@
 defineProps<{
   title: string
   value: string | number
-  subtitle?: string
   icon?: string
-  accent?: string
+  color?: string
+  trend?: string
 }>()
 </script>
 
 <template>
-  <article class="dashboard-card" :style="{ '--card-accent': accent ?? 'var(--accent)' }">
-    <div class="card-header">
-      <span v-if="icon" class="card-icon">{{ icon }}</span>
+  <article class="stat-card" :style="{ '--card-color': color ?? 'var(--accent)' }">
+    <div class="stat-header">
+      <span v-if="icon" class="stat-icon">{{ icon }}</span>
       <h3>{{ title }}</h3>
     </div>
-    <p class="card-value">{{ value }}</p>
-    <p v-if="subtitle" class="card-subtitle">{{ subtitle }}</p>
+    <p class="stat-value">{{ value }}</p>
+    <p v-if="trend" class="stat-trend">{{ trend }}</p>
   </article>
 </template>
 
 <style scoped>
-.dashboard-card {
+.stat-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 20px;
   text-align: left;
-  transition: box-shadow 0.2s, border-color 0.2s;
 }
 
-.dashboard-card:hover {
-  border-color: var(--card-accent);
-  box-shadow: var(--shadow);
-}
-
-.card-header {
+.stat-header {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
 }
 
-.card-icon {
-  font-size: 20px;
+.stat-icon {
+  font-size: 18px;
 }
 
-.card-header h3 {
+.stat-header h3 {
   margin: 0;
   font-size: 14px;
   font-weight: 500;
   color: var(--text);
 }
 
-.card-value {
+.stat-value {
   margin: 0;
   font-size: 32px;
   font-weight: 600;
@@ -60,9 +54,9 @@ defineProps<{
   line-height: 1.2;
 }
 
-.card-subtitle {
+.stat-trend {
   margin: 8px 0 0;
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--card-color);
 }
 </style>

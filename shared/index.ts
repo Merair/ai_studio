@@ -1,1 +1,1 @@
-export type { DashboardStats, NavItem } from './types/dashboard'
+export type { DashboardState } from './types/dashboard'
